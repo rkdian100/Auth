@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HMS — Login</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500&display=swap');
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'DM Sans',sans-serif;background:#f4f6fb;min-height:100vh;display:flex;align-items:center;justify-content:center}
+  .card{display:flex;width:760px;min-height:500px;border-radius:16px;overflow:hidden;box-shadow:0 8px 40px rgba(0,0,0,0.10)}
+  .left{flex:1;background:linear-gradient(145deg,#0C447C,#185FA5,#378ADD);padding:2.5rem;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
+  .left::before{content:'';position:absolute;width:280px;height:280px;border-radius:50%;border:1.5px solid rgba(255,255,255,0.1);top:-80px;right:-80px}
+  .left::after{content:'';position:absolute;width:180px;height:180px;border-radius:50%;border:1.5px solid rgba(255,255,255,0.07);bottom:-50px;left:-50px}
+  .brand{font-family:'DM Serif Display',serif;font-size:22px;color:#fff}
+  .brand small{display:block;font-family:'DM Sans',sans-serif;font-weight:300;font-size:12px;opacity:.6;margin-top:3px}
+  .left h2{font-family:'DM Serif Display',serif;font-size:24px;font-weight:400;color:#fff;line-height:1.4}
+  .left p{font-size:13px;color:rgba(255,255,255,0.7);line-height:1.7;margin-top:8px}
+  .badges{display:flex;gap:8px;flex-wrap:wrap}
+  .badge{font-size:11px;padding:4px 10px;border-radius:20px;border:1px solid rgba(255,255,255,0.2);color:rgba(255,255,255,0.8)}
+  .right{flex:1.15;background:#fff;padding:2.5rem;display:flex;flex-direction:column;justify-content:center}
+  .tabs{display:flex;border:1px solid #e2e8f0;border-radius:8px;overflow:hidden;margin-bottom:24px}
+  .tab{flex:1;padding:8px;font-size:13px;font-family:'DM Sans',sans-serif;border:none;background:transparent;color:#64748b;cursor:pointer;transition:all .15s}
+  .tab.active{background:#EBF4FF;color:#185FA5;font-weight:500}
+  h3{font-size:18px;font-weight:500;color:#1e293b;margin-bottom:4px}
+  .sub{font-size:13px;color:#64748b;margin-bottom:22px}
+  .field{margin-bottom:14px}
+  label{font-size:11px;font-weight:500;color:#64748b;text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:5px}
+  .field-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px}
+  .field-row label{margin-bottom:0}
+  .forgot{font-size:12px;color:#185FA5;cursor:pointer;background:none;border:none;font-family:'DM Sans',sans-serif}
+  input[type=text],input[type=email],input[type=password]{width:100%;padding:9px 12px;font-size:14px;font-family:'DM Sans',sans-serif;border:1px solid #e2e8f0;border-radius:8px;background:#f8fafc;color:#1e293b;outline:none;transition:all .15s}
+  input:focus{border-color:#378ADD;background:#fff;box-shadow:0 0 0 3px rgba(55,138,221,0.1)}
+  input.err{border-color:#e24b4a}
+  .pw-wrap{position:relative}
+  .pw-wrap input{padding-right:36px}
+  .eye{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:#94a3b8;font-size:14px}
+  .errmsg{font-size:12px;color:#e24b4a;margin-top:3px;display:none}
+  .errmsg.show{display:block}
+  .btn{width:100%;padding:10px;font-size:14px;font-family:'DM Sans',sans-serif;font-weight:500;background:#185FA5;color:#fff;border:none;border-radius:8px;cursor:pointer;margin-top:6px;transition:background .15s}
+  .btn:hover{background:#0C447C}
+  .btn:disabled{background:#cbd5e1;cursor:not-allowed}
+  .rules{background:#f8fafc;border-radius:8px;padding:10px 12px;margin-top:6px;font-size:11px}
+  .rule{display:flex;align-items:center;gap:6px;color:#94a3b8;margin-bottom:3px}
+  .rule.ok{color:#1D9E75}
+  .dot{width:6px;height:6px;border-radius:50%;background:#cbd5e1;flex-shrink:0}
+  .rule.ok .dot{background:#1D9E75}
+  .sbar{height:3px;border-radius:2px;background:#e2e8f0;margin-top:6px;overflow:hidden}
+  .sfill{height:100%;width:0;border-radius:2px;transition:width .3s,background .3s}
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(60px);background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:12px 20px;font-size:13px;box-shadow:0 4px 20px rgba(0,0,0,.08);transition:transform .3s,opacity .3s;opacity:0;z-index:999}
+  .toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+  .toast.ok{border-color:#1D9E75;color:#1D9E75}
+  .toast.bad{border-color:#e24b4a;color:#e24b4a}
+  .dash{display:none;text-align:center;padding:2rem}
+  .dash h2{font-family:'DM Serif Display',serif;font-size:22px;color:#1e293b;margin-bottom:8px}
+  .dash p{font-size:14px;color:#64748b;margin-bottom:20px}
+  .dash .role-badge{display:inline-block;padding:4px 14px;border-radius:20px;background:#EBF4FF;color:#185FA5;font-size:12px;font-weight:500;margin-bottom:16px}
+  .dash .logout-btn{padding:8px 24px;font-size:13px;font-family:'DM Sans',sans-serif;border:1px solid #e2e8f0;border-radius:8px;background:transparent;color:#64748b;cursor:pointer;transition:all .15s}
+  .dash .logout-btn:hover{border-color:#e24b4a;color:#e24b4a}
+</style>
+</head>
+<body>
+
+<div class="card" id="auth-card">
+  <div class="left">
+    <div class="brand">MedCore HMS <small>Healthcare Management System</small></div>
+    <div>
+      <h2>Secure access to patient data</h2>
+      <p>Credentials are bcrypt-hashed. Sessions stored server-side with 8-hour expiry.</p>
+    </div>
+    <div class="badges">
+      <div class="badge">BCrypt Hashed</div>
+      <div class="badge">HttpOnly Cookie</div>
+      <div class="badge">Session Timeout</div>
+    </div>
+  </div>
+  <div class="right">
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('login')">Sign in</button>
+      <button class="tab" onclick="switchTab('register')">Register</button>
+    </div>
+
+    <!-- LOGIN -->
+    <div id="login-section">
+      <h3>Welcome back</h3>
+      <div class="sub">Sign in with your HMS credentials</div>
+      <div class="field">
+        <label>Username or Email</label>
+        <input type="text" id="lu" placeholder="raj.dev or raj@medcore.in">
+        <div class="errmsg" id="lu-e">Please enter your username or email.</div>
+      </div>
+      <div class="field">
+        <div class="field-row"><label>Password</label><button class="forgot" onclick="toast('Reset link sent!','ok')">Forgot?</button></div>
+        <div class="pw-wrap">
+          <input type="password" id="lp" placeholder="••••••••">
+          <button class="eye" onclick="togglePw('lp')">👁</button>
+        </div>
+        <div class="errmsg" id="lp-e">Please enter your password.</div>
+      </div>
+      <button class="btn" id="login-btn" onclick="doLogin()">Sign in</button>
+    </div>
+
+    <!-- REGISTER -->
+    <div id="register-section" style="display:none">
+      <h3>Create account</h3>
+      <div class="sub">Register a new HMS staff account</div>
+      <div class="field">
+        <label>Full Name</label>
+        <input type="text" id="rn" placeholder="Raj Kumar">
+        <div class="errmsg" id="rn-e">Full name is required.</div>
+      </div>
+      <div class="field">
+        <label>Username</label>
+        <input type="text" id="ru" placeholder="raj.dev">
+        <div class="errmsg" id="ru-e">Enter a valid username.</div>
+      </div>
+      <div class="field">
+        <label>Email</label>
+        <input type="email" id="re" placeholder="raj@medcore.in">
+        <div class="errmsg" id="re-e">Enter a valid email.</div>
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <div class="pw-wrap">
+          <input type="password" id="rp" placeholder="Min 8 chars" oninput="pwStrength(this.value)">
+          <button class="eye" onclick="togglePw('rp')">👁</button>
+        </div>
+        <div class="sbar"><div class="sfill" id="sfill"></div></div>
+        <div class="rules" id="rules">
+          <div class="rule" id="r-len"><div class="dot"></div>At least 8 characters</div>
+          <div class="rule" id="r-up"><div class="dot"></div>One uppercase letter</div>
+          <div class="rule" id="r-num"><div class="dot"></div>One number</div>
+          <div class="rule" id="r-sym"><div class="dot"></div>One special character (!@#$%)</div>
+        </div>
+        <div class="errmsg" id="rp-e">Password does not meet requirements.</div>
+      </div>
+      <button class="btn" onclick="doRegister()">Create account</button>
+    </div>
+  </div>
+</div>
+
+<!-- DASHBOARD (shown after login) -->
+<div class="card dash" id="dash-card" style="width:500px;min-height:300px">
+  <div style="width:100%;padding:2.5rem;display:flex;flex-direction:column;align-items:center;justify-content:center">
+    <div style="font-size:40px;margin-bottom:16px">🏥</div>
+    <h2 id="dash-name">Welcome!</h2>
+    <div class="role-badge" id="dash-role">staff</div>
+    <p id="dash-email">—</p>
+    <button class="logout-btn" onclick="doLogout()">Sign out</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const API = '';
+
+function switchTab(t){
+  document.getElementById('login-section').style.display = t==='login'?'block':'none';
+  document.getElementById('register-section').style.display = t==='register'?'block':'none';
+  document.querySelectorAll('.tab').forEach((b,i)=>b.classList.toggle('active',(t==='login'&&i===0)||(t==='register'&&i===1)));
+}
+
+function togglePw(id){
+  var el=document.getElementById(id);
+  el.type=el.type==='password'?'text':'password';
+}
+
+function toast(msg,type,dur=2800){
+  var t=document.getElementById('toast');
+  t.textContent=msg;t.className='toast '+(type||'');
+  t.classList.add('show');
+  clearTimeout(t._tid);
+  t._tid=setTimeout(()=>t.classList.remove('show'),dur);
+}
+
+function setErr(id,show){
+  document.getElementById(id).classList.toggle('show',show);
+  var inp=document.getElementById(id.replace('-e',''));
+  if(inp)inp.classList.toggle('err',show);
+}
+
+function pwStrength(v){
+  var len=v.length>=8,up=/[A-Z]/.test(v),num=/[0-9]/.test(v),sym=/[!@#$%^&*]/.test(v);
+  [['r-len',len],['r-up',up],['r-num',num],['r-sym',sym]].forEach(([id,ok])=>{
+    var el=document.getElementById(id);el.className='rule'+(ok?' ok':'');
+    el.querySelector('.dot').style.background=ok?'#1D9E75':'#cbd5e1';
+  });
+  var score=[len,up,num,sym].filter(Boolean).length;
+  var fill=document.getElementById('sfill');
+  fill.style.width=(score*25)+'%';
+  fill.style.background=['#e24b4a','#e24b4a','#EF9F27','#EF9F27','#1D9E75'][score];
+}
+
+async function doLogin(){
+  var u=document.getElementById('lu').value.trim();
+  var p=document.getElementById('lp').value;
+  var ok=true;
+  setErr('lu-e',!u);setErr('lp-e',!p);
+  if(!u||!p)return;
+  var btn=document.getElementById('login-btn');
+  btn.disabled=true;btn.textContent='Signing in...';
+  try{
+    var res=await fetch(API+'/auth/login',{
+      method:'POST',credentials:'include',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({username:u,password:p})
+    });
+    var data=await res.json();
+    if(res.ok){
+      showDashboard(data.user);
+      toast('Login successful!','ok');
+    } else {
+      toast(data.detail||'Login failed.','bad');
+    }
+  } catch(e){
+    toast('Connection error. Is the server running?','bad');
+  }
+  btn.disabled=false;btn.textContent='Sign in';
+}
+
+async function doRegister(){
+  var n=document.getElementById('rn').value.trim();
+  var u=document.getElementById('ru').value.trim();
+  var e=document.getElementById('re').value.trim();
+  var p=document.getElementById('rp').value;
+  setErr('rn-e',!n);setErr('ru-e',!u);setErr('re-e',!e||!e.includes('@'));
+  var pwOk=p.length>=8&&/[A-Z]/.test(p)&&/[0-9]/.test(p)&&/[!@#$%^&*]/.test(p);
+  setErr('rp-e',!pwOk);
+  if(!n||!u||!e||!e.includes('@')||!pwOk)return;
+  try{
+    var res=await fetch(API+'/auth/register',{
+      method:'POST',credentials:'include',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({username:u,email:e,password:p,full_name:n,role:'staff'})
+    });
+    var data=await res.json();
+    if(res.ok){
+      showDashboard(data.user);
+      toast('Account created!','ok');
+    } else {
+      toast(data.detail||'Registration failed.','bad');
+    }
+  } catch(e){
+    toast('Connection error.','bad');
+  }
+}
+
+async function doLogout(){
+  await fetch(API+'/auth/logout',{method:'POST',credentials:'include'});
+  document.getElementById('auth-card').style.display='flex';
+  document.getElementById('dash-card').style.display='none';
+  toast('Signed out.','ok');
+}
+
+function showDashboard(user){
+  document.getElementById('auth-card').style.display='none';
+  document.getElementById('dash-card').style.display='flex';
+  document.getElementById('dash-name').textContent='Welcome, '+(user.full_name||user.username)+'!';
+  document.getElementById('dash-role').textContent=user.role;
+  document.getElementById('dash-email').textContent=user.email;
+}
+
+// Auto-check if already logged in on page load
+(async()=>{
+  try{
+    var res=await fetch(API+'/auth/me',{credentials:'include'});
+    if(res.ok){var d=await res.json();showDashboard(d);}
+  }catch(_){}
+})();
+</script>
+</body>
+</html>
